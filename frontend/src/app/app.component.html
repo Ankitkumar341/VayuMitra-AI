@@ -1627,21 +1627,38 @@
 
       <div class="vm-footer-col">
         <h4>Overall Project Demo</h4>
-        <a
-          class="vm-footer-demo-card"
-          href="https://www.youtube.com/watch?v=aqz-KE-bpKQ"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Overall Project Demo Video in Hindi and English">
-          <div class="vm-demo-thumb-wrap">
+        <div class="vm-footer-demo-card" role="group" aria-label="Overall Project Demo Videos in English and Hindi">
+          <a
+            class="vm-demo-thumb-wrap"
+            [href]="uiLang() === 'HI' ? 'https://youtu.be/TjsmGkvAkqc' : 'https://youtu.be/3IZ3ZAlLMQc'"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Watch VayuMitra AI Project Demo on YouTube">
             <img src="/assets/vayumitra/illustrations/scenes/plan-home-purifier.jpg" alt="VayuMitra AI Demo Thumbnail" />
             <span class="vm-demo-play-badge"><i class="pi pi-play"></i></span>
-          </div>
+          </a>
           <div class="vm-demo-copy">
             <strong>Watch Project Demo</strong>
-            <small>Video available in both Hindi &amp; English</small>
+            <div class="vm-demo-lang-pills">
+              <a
+                class="vm-demo-lang-pill"
+                href="https://youtu.be/3IZ3ZAlLMQc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Watch Project Demo in English on YouTube">
+                <i class="pi pi-youtube" aria-hidden="true"></i> English
+              </a>
+              <a
+                class="vm-demo-lang-pill"
+                href="https://youtu.be/TjsmGkvAkqc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Watch Project Demo in Hindi on YouTube">
+                <i class="pi pi-youtube" aria-hidden="true"></i> हिन्दी
+              </a>
+            </div>
           </div>
-        </a>
+        </div>
       </div>
 
       <div class="vm-footer-col">
