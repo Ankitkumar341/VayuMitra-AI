@@ -1,0 +1,95 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: vayumitra-ai
+  main:
+    lazy-initialization: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+vayumitra:
+  telemetry:
+    geocoding-url: https://geocoding-api.open-meteo.com/v1/search
+    air-quality-url: https://air-quality-api.open-meteo.com/v1/air-quality
+    weather-url: https://api.open-meteo.com/v1/forecast
+    timeout-ms: 6000
+    cache-ttl-minutes: 10
+
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+      base-url: https://generativelanguage.googleapis.com/v1beta/models
+      timeout-ms: 20000
+      temperature: 0.3
+    groq:
+      api-key: ${GROQ_API_KEY:}
+      model: ${GROQ_MODEL:openai/gpt-oss-120b}
+      base-url: https://api.groq.com/openai/v1/chat/completions
+      timeout-ms: 20000
+      temperature: 0.3
+    plan-cache-ttl-minutes: 10
+
+  rate-limit:
+    requests-per-minute: 30
+
+  firebase:
+    web-api-key: ${FIREBASE_WEB_API_KEY:}
+    project-id: ${FIREBASE_PROJECT_ID:}
+    service-account-path: ${FIREBASE_SERVICE_ACCOUNT_PATH:}
+    service-account-json: ${FIREBASE_SERVICE_ACCOUNT_JSON:}
+
+  engine:
+    cigarette-pm25-divisor: 22.0
+    purifier-ach-target: 4.8
+    default-ceiling-height-m: 3.0
+    indoor-factors:
+      windows-open: 1.0
+      closed-no-purifier: 0.6
+      closed-with-purifier: 0.3
+      n95-outdoors: 0.15
+    member-weights:
+      adult: 1.0
+      elderly: 1.4
+      child: 1.5
+      asthma: 1.8
+      extra-flag-increment: 0.1
+    commute-co2-kg-per-km:
+      PETROL_CAR: 0.21
+      TWO_WHEELER: 0.08
+      PUBLIC_TRANSIT: 0.045
+      EV: 0.065
+      WALK_CYCLE: 0.0
+      WFH: 0.0
+    commute-pm25-g-per-km:
+      PETROL_CAR: 0.035
+      TWO_WHEELER: 0.025
+      PUBLIC_TRANSIT: 0.008
+      EV: 0.012
+      WALK_CYCLE: 0.0
+      WFH: 0.0
+    cooking-co2-kg-per-week:
+      BIOMASS: 18.0
+      LPG: 7.5
+      PNG: 6.2
+      INDUCTION: 4.0
+    cooking-pm25-g-per-week:
+      BIOMASS: 22.0
+      LPG: 1.2
+      PNG: 0.8
+      INDUCTION: 0.1

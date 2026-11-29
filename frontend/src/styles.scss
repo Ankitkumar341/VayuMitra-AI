@@ -1,0 +1,69 @@
+:root {
+  --vm-forest: #174c3a;
+  --vm-green: #2f7654;
+  --vm-sage: #afc8a8;
+  --vm-cream: #f4f0e4;
+  --vm-paper: #fbf8ef;
+  --vm-red: #b93425;
+  --vm-dark-red: #6e1c14;
+  --vm-mustard: #d99b20;
+  --vm-ink: #1e2b24;
+  --vm-muted: #536259;
+  --vm-line: #c9c5b8;
+  --vm-card-radius: 14px;
+  --vm-soft-shadow: 0 2px 7px rgba(65, 55, 35, 0.14);
+  --focus-ring: #174c3a;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Mangal', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--vm-cream) url('/assets/vayumitra/textures/cream-paper.svg') repeat;
+  color: var(--vm-ink);
+  line-height: 1.45;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--vm-forest);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 3000;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

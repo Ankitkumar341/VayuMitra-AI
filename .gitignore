@@ -1,0 +1,45 @@
+# Compiled & build outputs
+target/
+dist/
+build/
+out/
+*.jar
+*.war
+*.class
+backend/src/main/resources/static/
+
+# Node / Angular
+node_modules/
+.angular/
+.npm/
+npm-debug.log*
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+logs/
+*.log
+tmp/
+
+# Local reference specs, mockups & asset archives (keep repo lean)
+*.zip
+*.docx
+users.pdf
+VayuMitra AI.pdf
+VayuMitra AI *.png
+file.svg
+VayuMitra_AI_Features_and_Logic.md

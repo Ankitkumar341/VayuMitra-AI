@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" role="img">
+<defs>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80A96E"/><stop offset="1" stop-color="#174C3A"/></linearGradient>
+ <filter id="soft"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#574A35" flood-opacity=".16"/></filter>
+</defs><rect x="48" y="82" width="144" height="88" rx="14" fill="#174C3A"/><path d="M76 83V59a44 44 0 0 1 88 0v24" fill="none" stroke="#174C3A" stroke-width="13"/><circle cx="120" cy="119" r="10" fill="#F4F0E4"/><path d="M120 127v20" stroke="#F4F0E4" stroke-width="8"/></svg>

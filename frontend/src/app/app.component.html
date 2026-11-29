@@ -1,0 +1,1707 @@
+<p-toast position="top-right"></p-toast>
+
+@if (showLangModal()) {
+  <div class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+    <div class="modal-card">
+      <h2 id="lang-modal-title">{{ t().chooseLangTitle }}</h2>
+      <p>{{ t().chooseLangSubtitle }}</p>
+      <div class="modal-actions">
+        <button pButton type="button" label="English" (click)="selectInitialLanguage('EN')"></button>
+        <button pButton type="button" label="हिन्दी (Hindi)" severity="secondary" (click)="selectInitialLanguage('HI')"></button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showOnboardingModal()) {
+  <div class="vm-onboarding-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="vm-onboard-title">
+    <div class="vm-onboarding-card">
+      <header class="vm-onboard-head">
+        <div class="vm-onboard-brand">
+          <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="24" height="24" />
+          <span>Quick Tour &bull; Step {{ onboardingStep() }} of 3</span>
+        </div>
+        <button type="button" class="vm-onboard-skip" (click)="dismissOnboarding()">Skip</button>
+      </header>
+
+      <div class="vm-onboard-body">
+        @if (onboardingStep() === 1) {
+          <div class="vm-onboard-preview step1">
+            <div class="vm-onboard-mock-search">
+              <span class="mock-input"><i class="pi pi-search"></i> Search city, town or village...</span>
+              <span class="mock-gps-btn">
+                <img src="/assets/vayumitra/icons/ui/location.svg" alt="" width="14" height="14" />
+                Use Current Location
+              </span>
+            </div>
+          </div>
+          <h2 id="vm-onboard-title">1. Check Live Air &amp; Fog in Your Location</h2>
+          <p>
+            Want to check the air quality right where you are? Enter any city, town, or village—or tap
+            <strong>Use Current Location</strong> for instant live US AQI, PM2.5, and fog dispersion insights.
+          </p>
+        } @else if (onboardingStep() === 2) {
+          <div class="vm-onboard-preview step2">
+            <img src="/assets/vayumitra/illustrations/scenes/delhi-skyline.svg" alt="Live Fog and Pollution Map preview" height="68" />
+            <div class="mock-map-chips">
+              <span class="chip active">Both Active</span>
+              <span class="chip">Dense Fog</span>
+              <span class="chip">High Pollution</span>
+            </div>
+          </div>
+          <h2 id="vm-onboard-title">2. Explore the Live Fog &amp; Pollution Map</h2>
+          <p>
+            The interactive <strong>Live Fog &amp; Pollution Map</strong> highlights severe smog hotspots, dense winter
+            fog pockets, and cleaner air zones around your selected location in real time.
+          </p>
+        } @else {
+          <div class="vm-onboard-preview step3">
+            <img src="/assets/vayumitra/illustrations/scenes/plan-home-purifier.jpg" alt="7-Day Plan Builder preview" class="mock-plan-img" />
+            <div class="mock-map-chips">
+              <span class="chip active">No Login Required</span>
+              <span class="chip">2-Page PDF</span>
+            </div>
+          </div>
+          <h2 id="vm-onboard-title">3. Create Your 7-Day Air Protection Plan</h2>
+          <p>
+            Open <strong>Plan Builder</strong> anytime to customize household protection (Kids, Elderly, Commute,
+            Purifier), read your full schedule, and download a formatted 2-page PDF—no login needed.
+          </p>
+        }
+      </div>
+
+      <footer class="vm-onboard-foot">
+        <div class="vm-onboard-dots" aria-hidden="true">
+          <span [class.active]="onboardingStep() === 1"></span>
+          <span [class.active]="onboardingStep() === 2"></span>
+          <span [class.active]="onboardingStep() === 3"></span>
+        </div>
+        <div class="vm-onboard-actions">
+          @if (onboardingStep() > 1) {
+            <button type="button" class="vm-pill-btn" (click)="prevOnboardingStep()">Back</button>
+          }
+          <button type="button" class="vm-auth-primary-btn vm-onboard-next" (click)="nextOnboardingStep()">
+            {{ onboardingStep() === 3 ? 'Get Started' : 'Next' }}
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (showAuthModal()) {
+  <div class="vm-auth-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="vm-auth-title">
+    <header class="vm-auth-topbar">
+      <button type="button" class="vm-auth-topbar-brand-btn" (click)="goHome()">
+        <span>VayuMitra AI</span>
+      </button>
+      <div class="vm-auth-topbar-actions">
+        @if (aqiSnapshot(); as snap) {
+          <span class="vm-auth-aqi-pill" [ngClass]="severityClass(snap.severity)">
+            <span class="aqi-dot"></span>
+            {{ snap.city }} &ndash; AQI {{ snap.usAqi }} ({{ snap.severity.replace('_', ' ') }})
+          </span>
+        } @else {
+          <span class="vm-auth-aqi-pill">
+            <span class="aqi-dot"></span>
+            Delhi &ndash; Live AQI
+          </span>
+        }
+        <button type="button" class="vm-auth-top-pill" (click)="toggleAudioBrief()">
+          <img src="/assets/auth/icons/sound.svg" alt="" width="16" height="16" />
+          <span>Suniyen (Audio Brief)</span>
+        </button>
+        <button type="button" class="vm-auth-top-pill" (click)="openShareModal()">
+          <img src="/assets/auth/icons/bell.svg" alt="" width="16" height="16" />
+          <span>Share Alert</span>
+        </button>
+        <button type="button" class="vm-auth-close-btn" (click)="closeAuthModal()" aria-label="Close">
+          &times;
+        </button>
+      </div>
+    </header>
+    <div class="vm-auth-accent-strip">Plan smarter. Breathe easier.</div>
+
+    <div class="vm-auth-shell">
+      <section class="vm-auth-hero">
+        <div class="vm-auth-vintage-frame">
+          <img
+            src="/assets/auth/illustrations/hero-panel.jpg"
+            alt="VayuMitra AI — Breathe Better. Live Healthier. Your Personal Air Protection Companion"
+            class="vm-auth-hero-artwork" />
+        </div>
+      </section>
+
+      <section class="vm-auth-card">
+        <div class="vm-auth-heading">
+          @if (authMode() === 'SIGNUP') {
+            <div class="vm-auth-heading-row">
+              <img src="/assets/auth/brand/leaf-mark.svg" alt="" class="vm-auth-head-leaf" />
+              <div>
+                <h2 id="vm-auth-title">Create Your Account</h2>
+                <p>Join VayuMitra AI for a cleaner and healthier tomorrow</p>
+              </div>
+            </div>
+          } @else {
+            <h2 id="vm-auth-title">Welcome Back!</h2>
+            <p>Sign in to access your personalized air protection plan</p>
+          }
+        </div>
+
+        <form [formGroup]="authForm" (ngSubmit)="submitAuth()" class="vm-auth-body">
+          @if (authMode() === 'SIGNUP') {
+            <label class="vm-auth-input-wrap">
+              <img src="/assets/auth/icons/user.svg" alt="" class="vm-input-icon" />
+              <input type="text" formControlName="name" placeholder="Full Name" autocomplete="name" />
+            </label>
+          }
+
+          <label class="vm-auth-input-wrap">
+            <img src="/assets/auth/icons/email.svg" alt="" class="vm-input-icon" />
+            <input type="email" formControlName="email" placeholder="Email Address" autocomplete="email" />
+          </label>
+
+          <label class="vm-auth-input-wrap">
+            <img src="/assets/auth/icons/lock.svg" alt="" class="vm-input-icon" />
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Password"
+              autocomplete="current-password" />
+            <button
+              type="button"
+              class="vm-eye-btn"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+              @if (showPassword()) {
+                <i class="pi pi-eye"></i>
+              } @else {
+                <img src="/assets/auth/icons/eye-off.svg" alt="" width="18" height="18" />
+              }
+            </button>
+          </label>
+
+          @if (authMode() === 'SIGNUP') {
+            <label class="vm-auth-input-wrap">
+              <img src="/assets/auth/icons/lock.svg" alt="" class="vm-input-icon" />
+              <input
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                placeholder="Confirm Password"
+                autocomplete="new-password" />
+              <button
+                type="button"
+                class="vm-eye-btn"
+                (click)="showConfirmPassword.set(!showConfirmPassword())"
+                [attr.aria-label]="showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'">
+                @if (showConfirmPassword()) {
+                  <i class="pi pi-eye"></i>
+                } @else {
+                  <img src="/assets/auth/icons/eye-off.svg" alt="" width="18" height="18" />
+                }
+              </button>
+            </label>
+
+            <div class="vm-loc-autocomplete-wrap">
+              <label class="vm-auth-input-wrap">
+                <img src="/assets/auth/icons/pin.svg" alt="" class="vm-input-icon" />
+                <input
+                  type="text"
+                  formControlName="cityState"
+                  placeholder="Enter City, Town, Village or State..."
+                  autocomplete="off"
+                  (input)="onLocationQueryInput($any($event.target).value, 'SIGNUP')"
+                  (blur)="closeLocationDropdownSoon()" />
+              </label>
+              @if (activeLocationField() === 'SIGNUP' && locationSuggestions().length > 0) {
+                <ul class="vm-loc-dropdown" role="listbox">
+                  @for (s of locationSuggestions(); track s.label + s.lat) {
+                    <li>
+                      <button type="button" (mousedown)="selectLocationSuggestion(s, 'SIGNUP')">
+                        <i class="pi pi-map-marker"></i>
+                        <span>{{ s.label }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <label class="vm-auth-check-row">
+              <input type="checkbox" formControlName="agreeTerms" />
+              <span>I agree to the <a href="#terms" (click)="$event.preventDefault()">Terms &amp; Conditions</a> and <a href="#privacy" (click)="$event.preventDefault()">Privacy Policy</a></span>
+            </label>
+          } @else {
+            <div class="vm-auth-login-meta">
+              <label class="vm-auth-check-row">
+                <input type="checkbox" formControlName="rememberMe" />
+                <span>Remember Me</span>
+              </label>
+              <button type="button" class="vm-auth-link-btn" (click)="onForgotPassword()">Forgot Password?</button>
+            </div>
+          }
+
+          @if (authMode() === 'LOGIN' && verificationState() === 'PENDING') {
+            <div class="vm-verify-pending-box" role="status" aria-live="polite">
+              <i class="pi pi-spin pi-spinner vm-verify-spin"></i>
+              <div class="vm-verify-copy">
+                <strong>Verifying your email...</strong>
+                <small>Click the verification link sent to {{ authForm.controls.email.value }}. Checking automatically.</small>
+              </div>
+              <button type="button" class="vm-auth-link-btn" (click)="checkVerificationNow()">Check Now</button>
+            </div>
+          } @else if (authMode() === 'LOGIN' && verificationState() === 'VERIFIED') {
+            <div class="vm-verify-success-box" role="status" aria-live="polite">
+              <i class="pi pi-check-circle"></i>
+              <span>Email verified successfully! Please log in with your email and password.</span>
+            </div>
+          } @else if (authStatusMessage()) {
+            <p class="auth-status-msg">{{ authStatusMessage() }}</p>
+          }
+          @if (pendingVerificationLink(); as vLink) {
+            <a class="verify-link-btn" [href]="vLink" target="_blank" rel="noopener noreferrer">
+              Verify Email Now &rarr;
+            </a>
+          }
+
+          <button type="submit" class="vm-auth-primary-btn" [disabled]="authLoading()">
+            @if (authMode() === 'SIGNUP') {
+              <i class="pi pi-user-plus"></i>
+              <span>{{ authLoading() ? 'Creating Account...' : 'Create Account' }}</span>
+            } @else {
+              <i class="pi pi-sign-in"></i>
+              <span>{{ authLoading() ? 'Signing In...' : 'Login' }}</span>
+            }
+          </button>
+
+          @if (authMode() === 'LOGIN') {
+            <div class="vm-auth-resend-row">
+              <button type="button" class="vm-auth-link-btn" (click)="resendVerificationEmail()">
+                Resend verification email
+              </button>
+            </div>
+          }
+
+          <div class="vm-auth-or-divider"><span>or continue with</span></div>
+
+          <button type="button" class="vm-auth-social-btn" (click)="onSocialProvider('Google')">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3.1C3.1 21.3 7.2 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.1 14.3c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.1C.4 8.2 0 10 0 12s.4 3.8 1.1 5.4l4-3.1Z"/>
+              <path fill="#EA4335" d="M12 4.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.1 15.2 0 12 0 7.2 0 3.1 2.7 1.1 6.6l4 3.1c1-2.9 3.7-5 6.9-5Z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p class="vm-auth-switch-footer">
+            @if (authMode() === 'SIGNUP') {
+              Already have an account?
+              <button type="button" class="vm-auth-link-btn" (click)="switchAuthMode('LOGIN')">Login Here</button>
+            } @else {
+              Don't have an account?
+              <button type="button" class="vm-auth-link-btn" (click)="switchAuthMode('SIGNUP')">Register Now</button>
+            }
+          </p>
+        </form>
+      </section>
+    </div>
+  </div>
+}
+
+<p-dialog
+  header="Share Live Air Alert"
+  [(visible)]="showShareModal"
+  [modal]="true"
+  [dismissableMask]="true"
+  [style]="{ width: 'min(94vw, 540px)' }"
+  styleClass="vm-blur-dialog">
+  <div class="share-preview-card">
+    <div class="share-hero-strip">
+      <img
+        src="/assets/vayumitra/illustrations/scenes/plan-home-purifier.jpg"
+        alt="VayuMitra AI"
+        class="share-hero-thumb" />
+      <div class="share-hero-copy">
+        <span class="share-invite-badge">VayuMitra AI &bull; Free Live Fog &amp; AQI Guard</span>
+        <strong>Protect Your Lungs Today &mdash; Check Your Street's Safe Window!</strong>
+      </div>
+    </div>
+    <div class="google-card-head">
+      <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="24" height="24" />
+      <div>
+        <strong>VayuMitra AI &middot; Live Air &amp; Fog Report</strong>
+        <small>Shared by {{ loggedInUser()?.name ?? 'a VayuMitra User' }} via VayuMitra AI</small>
+      </div>
+    </div>
+    <pre class="share-template-box">{{ formattedShareTemplate() }}</pre>
+  </div>
+
+  <div class="social-grid">
+    <button type="button" class="social-btn wa" (click)="shareToPlatform('whatsapp')">
+      <i class="pi pi-whatsapp"></i> WhatsApp
+    </button>
+    <button type="button" class="social-btn ig" (click)="shareToPlatform('instagram')">
+      <i class="pi pi-instagram"></i> Instagram
+    </button>
+    <button type="button" class="social-btn fb" (click)="shareToPlatform('facebook')">
+      <i class="pi pi-facebook"></i> Facebook
+    </button>
+    <button type="button" class="social-btn tw" (click)="shareToPlatform('twitter')">
+      <i class="pi pi-twitter"></i> Twitter / X
+    </button>
+    <button type="button" class="social-btn sc" (click)="shareToPlatform('snapchat')">
+      <i class="pi pi-send"></i> Snapchat
+    </button>
+  </div>
+</p-dialog>
+
+<header class="vm-header no-print">
+  <button type="button" class="brand-wrap brand-home-btn" (click)="goHome()" title="Go to Home">
+    <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="26" height="26" />
+    <span class="brand-title">{{ t().brandName }}</span>
+  </button>
+
+  @if (aqiLoading()) {
+    <div class="aqi-center-pill neutral" role="status" aria-live="polite">Checking live AQI...</div>
+  } @else {
+    @if (aqiSnapshot(); as snap) {
+      <div class="aqi-center-pill" [ngClass]="severityClass(snap.severity)" [title]="snap.city + ' — AQI ' + snap.usAqi" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <strong>{{ snap.city }}</strong> — AQI {{ snap.usAqi }} ({{ snap.severity.replace('_', ' ') }})
+      </div>
+    }
+  }
+
+  <div class="header-right">
+    <div class="audio-pill-group" role="group" aria-label="Audio brief controls">
+      <button
+        type="button"
+        class="vm-pill-btn"
+        [class.active]="audioSpeaking()"
+        (click)="toggleAudioBrief()"
+        [attr.aria-pressed]="audioSpeaking()">
+        <img src="/assets/vayumitra/icons/ui/speaker.svg" alt="" width="15" height="15" />
+        <span>{{ audioSpeaking() ? t().audioBriefStop : t().audioBriefPlay }}</span>
+      </button>
+      <label class="sr-only" for="audio-lang-select">{{ t().audioLangLabel }}</label>
+      <select
+        id="audio-lang-select"
+        class="audio-lang-select"
+        [value]="audioBriefLang()"
+        (change)="setAudioBriefLang($any($event.target).value)">
+        @for (lang of audioLanguages; track lang.code) {
+          <option [value]="lang.code" [selected]="lang.code === audioBriefLang()">{{ lang.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (loggedInUser()) {
+      <button type="button" class="vm-pill-btn" [class.active]="activeView() === 'DASHBOARD'" (click)="openVerifiedDashboard()">
+        <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="15" height="15" />
+        <span>My Dashboard</span>
+      </button>
+    }
+
+    <button type="button" class="vm-pill-btn" (click)="openShareModal()">
+      <img src="/assets/vayumitra/icons/ui/share.svg" alt="" width="15" height="15" />
+      <span>{{ t().shareRwaBtn }}</span>
+    </button>
+
+    @if (loggedInUser(); as user) {
+      <button type="button" class="vm-pill-btn outline" (click)="logoutUser()" title="Sign out">
+        <img src="/assets/vayumitra/icons/ui/profile.svg" alt="" width="15" height="15" />
+        <span>{{ user.name }} (Sign Out)</span>
+      </button>
+    } @else {
+      <button type="button" class="vm-pill-btn outline" (click)="showAuthModal.set(true)">
+        <img src="/assets/vayumitra/icons/ui/profile.svg" alt="" width="15" height="15" />
+        <span>{{ t().authBtn }}</span>
+      </button>
+    }
+  </div>
+</header>
+
+<div class="alert-ribbon no-print" role="status" aria-live="polite">
+  <span class="live-dot ribbon-dot" aria-hidden="true"></span>
+  <span class="ribbon-text">{{ tickerText() }}</span>
+</div>
+
+@if (activeView() === 'HOME') {
+<main id="main-content" class="page-shell">
+  <section class="hero-grid">
+    <article class="vm-card selector-card">
+      <h2>{{ t().selectorHeading }}</h2>
+
+      <div class="search-row">
+        <div class="search-input-wrap vm-loc-autocomplete-wrap">
+          <img src="/assets/vayumitra/icons/ui/search.svg" alt="" width="15" height="15" />
+          <label class="sr-only" for="city-input">{{ t().selectorHeading }}</label>
+          <input
+            id="city-input"
+            type="text"
+            [formControl]="cityControl"
+            [placeholder]="t().cityPlaceholder"
+            autocomplete="off"
+            (input)="onLocationQueryInput($any($event.target).value, 'HOME')"
+            (blur)="closeLocationDropdownSoon()"
+            (keyup.enter)="checkCity()" />
+          @if (activeLocationField() === 'HOME' && locationSuggestions().length > 0) {
+            <ul class="vm-loc-dropdown" role="listbox">
+              @for (s of locationSuggestions(); track s.label + s.lat) {
+                <li>
+                  <button type="button" (mousedown)="selectLocationSuggestion(s, 'HOME')">
+                    <i class="pi pi-map-marker"></i>
+                    <span>{{ s.label }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <button type="button" class="vm-btn-light" (click)="checkCity()" [disabled]="aqiLoading() || locating()">
+          {{ t().checkBtn }}
+        </button>
+        <button type="button" class="vm-btn-light gps-btn" (click)="useCurrentLocation()" [disabled]="aqiLoading() || locating()">
+          <img src="/assets/vayumitra/icons/ui/location.svg" alt="" width="14" height="14" />
+          <span>{{ locating() ? t().locating : t().useMyLocation }}</span>
+        </button>
+      </div>
+
+      @if (aqiError()) {
+        <div class="banner-error" role="alert">{{ aqiError() }}</div>
+      }
+
+      <div class="mode-pills" role="group" aria-label="Map hazard filter">
+        <button type="button" class="mode-pill" [class.selected]="mapMode() === 'FOG'" (click)="mapMode.set('FOG')">
+          {{ t().modeFog }}
+        </button>
+        <button type="button" class="mode-pill" [class.selected]="mapMode() === 'POLLUTION'" (click)="mapMode.set('POLLUTION')">
+          {{ t().modePollution }}
+        </button>
+        <button type="button" class="mode-pill" [class.selected]="mapMode() === 'BOTH'" (click)="mapMode.set('BOTH')">
+          {{ t().modeBoth }}
+        </button>
+      </div>
+
+      <div class="safe-time-box">
+        <div class="safe-header-row">
+          <h3>{{ t().safeTimeTitle }}</h3>
+          <span class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            {{ t().liveBadge }} · {{ currentTimeLabel() }}
+          </span>
+        </div>
+
+        <div class="ruler-track" aria-hidden="true">
+          <div class="ruler-pointer" [style.left.%]="rulerPointerPercent()">
+            <span class="pointer-label">{{ currentTimeLabel() }}</span>
+            <span class="pointer-arrow">▼</span>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <div class="seg" [ngClass]="safeTimeSummary().morningClass">
+            <strong>6 AM–12 PM: AQI {{ safeTimeSummary().morningAqi }}</strong>
+            <span>• {{ t().sealHome }}</span>
+          </div>
+          <div class="seg" [ngClass]="safeTimeSummary().middayClass">
+            <strong>{{ safeTimeSummary().safeSlot }}: AQI {{ safeTimeSummary().middayAqi }}</strong>
+            <span>• {{ t().openWindows }}</span>
+          </div>
+          <div class="seg" [ngClass]="safeTimeSummary().eveningClass">
+            <strong>{{ safeTimeSummary().eveningSlot }}: AQI {{ safeTimeSummary().eveningAqi }}</strong>
+            <span>• {{ t().avoidOutdoors }}</span>
+          </div>
+        </div>
+        <p class="safe-headline">{{ safeTimeSummary().headline }}</p>
+        <div class="band-legend">
+          <span><i class="dot red"></i> {{ t().bandHazardous }}</span>
+          <span><i class="dot mustard"></i> {{ t().bandModerate }}</span>
+          <span><i class="dot green"></i> {{ t().bandClean }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="vm-card map-card">
+      <h2>{{ t().mapHeading }}</h2>
+      @if (aqiSnapshot(); as snap) {
+        <app-live-smog-map
+          [lat]="snap.lat"
+          [lon]="snap.lon"
+          [city]="snap.city"
+          [usAqi]="snap.usAqi"
+          [pm25]="snap.pm25"
+          [humidityPercent]="snap.humidityPercent"
+          [windSpeedKmh]="snap.windSpeedKmh"
+          [mode]="mapMode()">
+        </app-live-smog-map>
+      } @else {
+        <app-live-smog-map [mode]="mapMode()"></app-live-smog-map>
+      }
+      <div class="map-legend">
+        <span><i class="dot fog"></i> {{ t().legendFog }}</span>
+        <span><i class="dot red"></i> {{ t().legendPollution }}</span>
+        <span><i class="dot green"></i> {{ t().legendClean }}</span>
+      </div>
+    </article>
+  </section>
+
+  <div class="bottom-dock">
+    <section class="bottom-split">
+    <div class="bottom-left-block">
+      <h2 class="section-heading">{{ t().upayHeading }}</h2>
+      <div class="compact-two-col">
+        <div class="compact-steps-col">
+          <article class="vm-card compact-step-pill">
+            <span><strong>{{ t().upay1Prefix }} {{ safeTimeSummary().safeSlot }}</strong> {{ t().upay1Suffix }}</span>
+            <img src="/assets/vayumitra/illustrations/protection/ventilation.svg" alt="" width="30" height="30" />
+          </article>
+          <article class="vm-card compact-step-pill">
+            <span><strong>{{ t().upay2 }}</strong></span>
+            <img src="/assets/vayumitra/illustrations/protection/kitchen-exhaust.svg" alt="" width="30" height="30" />
+          </article>
+          <article class="vm-card compact-step-pill">
+            <span><strong>{{ t().upay3 }}</strong></span>
+            <img src="/assets/vayumitra/illustrations/protection/mask.svg" alt="" width="30" height="30" />
+          </article>
+        </div>
+
+        <div class="compact-lung-col">
+          <aside class="vm-card compact-lung-card" aria-label="Passive Lung Load">
+            <div class="lung-top-row">
+              <svg viewBox="0 0 200 108" class="gauge-svg" role="img" aria-label="Daily cigarette equivalent gauge">
+                <path d="M 20 100 A 80 80 0 0 1 75 24" fill="none" stroke="#2f7654" stroke-width="14" stroke-linecap="round" />
+                <path d="M 75 24 A 80 80 0 0 1 135 28" fill="none" stroke="#d99b20" stroke-width="14" />
+                <path d="M 135 28 A 80 80 0 0 1 180 100" fill="none" stroke="#b93425" stroke-width="14" stroke-linecap="round" />
+                <g [attr.transform]="'rotate(' + passiveLungLoad().needleDeg + ' 100 100)'">
+                  <line x1="100" y1="100" x2="100" y2="34" stroke="#1e2b24" stroke-width="4" stroke-linecap="round" />
+                  <circle cx="100" cy="100" r="6" fill="#1e2b24" />
+                </g>
+              </svg>
+              <div class="lung-mini-stats">
+                <strong>{{ passiveLungLoad().now }} &rarr; {{ passiveLungLoad().after }}</strong>
+                <small>{{ t().lungTitle }}</small>
+              </div>
+            </div>
+            <p class="lung-note">
+              {{ t().lungNotePrefix }} <strong>{{ passiveLungLoad().now }} {{ t().lungNoteMid }}</strong>.
+            </p>
+          </aside>
+
+          <button type="button" class="compact-forest-cta" (click)="openPlanBuilder()">
+            <span class="cta-pb-pill">Plan Builder</span>
+            <span>{{ t().ctaSavePlan }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-route-split">
+      <div class="story-slider-block">
+        <div class="story-header">
+          <h2 class="section-heading">{{ t().storySliderTitle }}</h2>
+          <div class="story-indicators">
+            @for (slide of storySlides(); track $index) {
+              <button
+                type="button"
+                class="ind-bar"
+                [class.active]="activeStoryIndex() === $index"
+                (click)="activeStoryIndex.set($index)"
+                [attr.aria-label]="'Story ' + ($index + 1)"></button>
+            }
+          </div>
+        </div>
+
+        <div class="vm-card story-card-shell compact-half">
+          <button type="button" class="story-arrow" (click)="prevStory()" aria-label="Previous story">&#9664;</button>
+          <div class="story-visual compact">
+            <img [src]="activeStory().visualImage" alt="" class="story-bg-img" />
+            <div class="story-overlay-badge">{{ activeStory().badge }}</div>
+          </div>
+          <div class="story-copy">
+            <strong>{{ activeStory().headline }}</strong>
+            <p>{{ activeStory().subline }}</p>
+          </div>
+          <button type="button" class="story-arrow" (click)="nextStory()" aria-label="Next story">&#9654;</button>
+        </div>
+      </div>
+
+      <div class="clean-route-home-block">
+        <div class="story-header">
+          <h2 class="section-heading">Cleanest Breathing Route</h2>
+        </div>
+        <div class="vm-card clean-route-home-card">
+          <p class="cr-home-sub">Compare Fastest vs Least-Polluted road routes with live PM2.5 &amp; wind data.</p>
+          <div class="cr-home-modes" role="group" aria-label="Choose travel mode for clean route">
+            <button
+              type="button"
+              class="cr-mode-chip"
+              [class.active]="cleanRouteMode() === 'WALK'"
+              (click)="cleanRouteMode.set('WALK')">
+              Walk
+            </button>
+            <button
+              type="button"
+              class="cr-mode-chip"
+              [class.active]="cleanRouteMode() === 'TWO_WHEELER'"
+              (click)="cleanRouteMode.set('TWO_WHEELER')">
+              2-Wheeler
+            </button>
+            <button
+              type="button"
+              class="cr-mode-chip"
+              [class.active]="cleanRouteMode() === 'CAR'"
+              (click)="cleanRouteMode.set('CAR')">
+              Car
+            </button>
+          </div>
+          <button type="button" class="compact-forest-cta cr-home-cta" (click)="openCleanRoute()">
+            Find Cleanest Route &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="visitors-bar no-print" aria-live="polite">
+    <p-tag severity="success" styleClass="visitor-tag">
+      <span class="live-dot green-dot" aria-hidden="true"></span>
+      <span class="visitor-label">{{ t().visitorsLabel }}:</span>
+      <strong class="visitor-count">{{ displayedVisitors() | number }}</strong>
+    </p-tag>
+  </footer>
+  </div>
+</main>
+}
+
+@if (activeView() === 'CLEAN_ROUTE') {
+  <main class="vm-subpage-shell vm-clean-route-shell">
+    <div class="vm-cr-header-row">
+      <div class="vm-cr-title-wrap">
+        <img src="/assets/auth/brand/leaf-mark.svg" alt="" width="44" height="44" />
+        <div>
+          <h1>Cleanest Breathing Route</h1>
+          <p>Find the healthiest route with real-time air quality data</p>
+        </div>
+      </div>
+      <button type="button" class="vm-pill-btn" (click)="goHome()">&larr; Back to Home</button>
+    </div>
+
+    <div class="vm-cr-main-grid">
+      <!-- Left Panel: Route Details + Why Clean Route -->
+      <div class="vm-cr-left-col">
+        <section class="vm-card vm-cr-form-card">
+          <header class="vm-cr-card-head">
+            <i class="pi pi-car"></i>
+            <strong>Route Details</strong>
+          </header>
+
+          <div class="vm-cr-form-body">
+            <div class="vm-cr-field-row">
+              <label for="cr-from-input"><i class="pi pi-map-marker"></i> From</label>
+              <div class="vm-loc-autocomplete-wrap vm-cr-input-box">
+                <input
+                  id="cr-from-input"
+                  type="text"
+                  [value]="cleanRouteFromQuery()"
+                  (input)="onLocationQueryInput($any($event.target).value, 'ROUTE_FROM')"
+                  (blur)="closeLocationDropdownSoon()"
+                  placeholder="Starting city, town or landmark..."
+                  autocomplete="off" />
+                <button
+                  type="button"
+                  class="vm-cr-icon-btn"
+                  (click)="useCurrentLocationForRoute()"
+                  title="Use Current GPS Location"
+                  aria-label="Use current GPS location">
+                  <img src="/assets/vayumitra/icons/ui/location.svg" alt="" width="15" height="15" />
+                </button>
+                @if (activeLocationField() === 'ROUTE_FROM' && locationSuggestions().length > 0) {
+                  <ul class="vm-loc-dropdown" role="listbox">
+                    @for (s of locationSuggestions(); track s.label + s.lat) {
+                      <li>
+                        <button type="button" (mousedown)="selectLocationSuggestion(s, 'ROUTE_FROM')">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ s.label }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            <div class="vm-cr-field-row">
+              <label for="cr-to-input"><i class="pi pi-flag"></i> To</label>
+              <div class="vm-loc-autocomplete-wrap vm-cr-input-box">
+                <input
+                  id="cr-to-input"
+                  type="text"
+                  [value]="cleanRouteToQuery()"
+                  (input)="onLocationQueryInput($any($event.target).value, 'ROUTE_TO')"
+                  (blur)="closeLocationDropdownSoon()"
+                  (keyup.enter)="findCleanestRoute()"
+                  placeholder="Destination area or landmark..."
+                  autocomplete="off" />
+                <button
+                  type="button"
+                  class="vm-cr-icon-btn"
+                  (click)="findCleanestRoute()"
+                  title="Search route"
+                  aria-label="Search route">
+                  <img src="/assets/vayumitra/icons/ui/search.svg" alt="" width="15" height="15" />
+                </button>
+                @if (activeLocationField() === 'ROUTE_TO' && locationSuggestions().length > 0) {
+                  <ul class="vm-loc-dropdown" role="listbox">
+                    @for (s of locationSuggestions(); track s.label + s.lat) {
+                      <li>
+                        <button type="button" (mousedown)="selectLocationSuggestion(s, 'ROUTE_TO')">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ s.label }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            <div class="vm-cr-field-row">
+              <span class="vm-cr-mode-label"><i class="pi pi-compass"></i> Mode</span>
+              <div class="vm-cr-mode-pills" role="group" aria-label="Travel mode">
+                <button
+                  type="button"
+                  class="vm-cr-mode-pill"
+                  [class.active]="cleanRouteMode() === 'WALK'"
+                  (click)="setCleanRouteMode('WALK')">
+                  Walk
+                </button>
+                <button
+                  type="button"
+                  class="vm-cr-mode-pill"
+                  [class.active]="cleanRouteMode() === 'TWO_WHEELER'"
+                  (click)="setCleanRouteMode('TWO_WHEELER')">
+                  Two-Wheeler
+                </button>
+                <button
+                  type="button"
+                  class="vm-cr-mode-pill"
+                  [class.active]="cleanRouteMode() === 'CAR'"
+                  (click)="setCleanRouteMode('CAR')">
+                  Car
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="compact-forest-cta vm-cr-submit-btn"
+              (click)="findCleanestRoute()"
+              [disabled]="cleanRouteLoading()">
+              {{ cleanRouteLoading() ? 'Calculating Live Routes...' : 'Compare Live Routes' }}
+            </button>
+            @if (cleanRouteError()) {
+              <p class="error-text">{{ cleanRouteError() }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="vm-card vm-cr-why-card">
+          <div class="vm-cr-why-copy">
+            <h3>
+              <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="22" height="22" />
+              Why Clean Route?
+            </h3>
+            <p>
+              Reduce your inhalation of harmful PM2.5 and travel healthier in smoggy conditions by avoiding congested
+              arterial corridors.
+            </p>
+          </div>
+          <div class="vm-cr-why-art">
+            <img
+              src="/assets/vayumitra/illustrations/scenes/why-clean-route-boy.png"
+              alt="Commuter wearing N95 mask surrounded by clean leaves"
+              class="vm-vintage-fade-art" />
+          </div>
+        </section>
+
+        <section class="vm-card vm-cr-insights-card">
+          <h3><i class="pi pi-lightbulb"></i> Key Insights</h3>
+          @if (cleanRouteResult(); as cr) {
+            <ul>
+              @for (insight of cr.keyInsights; track insight) {
+                <li><i class="pi pi-check-circle"></i> {{ insight }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Select your origin, destination, and mode to inspect real-time PM2.5 exposure insights.</p>
+          }
+        </section>
+
+        <section class="vm-card vm-cr-tips-card">
+          <h3><i class="pi pi-heart-fill"></i> Health Tips</h3>
+          <div class="vm-cr-tips-row">
+            <div class="vm-cr-tip-item">
+              <img src="/assets/vayumitra/illustrations/protection/mask.svg" alt="" width="40" height="40" />
+              <span>Wear an N95 mask for extra protection</span>
+            </div>
+            <div class="vm-cr-tip-item big-art">
+              <img
+                src="/assets/vayumitra/illustrations/scenes/eco-car-leaf.png"
+                alt="Eco car with green leaves"
+                class="vm-vintage-fade-art vm-cr-car-art" />
+              <span>Keep windows closed in heavy smog</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Panel: Real Dual-Polyline Map + Route Comparison Cards + Clickable All Routes -->
+      <div class="vm-cr-right-col">
+        <div id="clean-route-map-panel" class="vm-card vm-cr-map-card">
+          @if (cleanRouteResult(); as cr) {
+            <app-clean-route-map
+              [fromLat]="cr.fromLat"
+              [fromLon]="cr.fromLon"
+              [fromLabel]="cr.fromLabel"
+              [toLat]="cr.toLat"
+              [toLon]="cr.toLon"
+              [toLabel]="cr.toLabel"
+              [fastestCoords]="cr.fastestRoute.coordinates"
+              [cleanestCoords]="cr.cleanestRoute.coordinates"
+              [allRoutes]="cr.allRoutes"
+              [fastestId]="cr.fastestRoute.id"
+              [cleanestId]="cr.cleanestRoute.id"
+              [selectedRouteId]="selectedCleanRouteId()"
+              [livePm25]="cr.livePm25"
+              [liveAqi]="cr.liveAqi">
+            </app-clean-route-map>
+          } @else {
+            <app-clean-route-map
+              [fromLat]="cleanRouteFromLat()"
+              [fromLon]="cleanRouteFromLon()"
+              [fromLabel]="cleanRouteFromQuery()"
+              [toLat]="cleanRouteToLat()"
+              [toLon]="cleanRouteToLon()"
+              [toLabel]="cleanRouteToQuery()">
+            </app-clean-route-map>
+          }
+        </div>
+
+        @if (cleanRouteResult(); as cr) {
+          <div class="vm-cr-compare-grid">
+            <!-- Fastest Route Card -->
+            <article class="vm-card vm-cr-compare-card fastest">
+              <header class="vm-cr-compare-head red">
+                <span>&#9889; Fastest Route</span>
+              </header>
+              <div class="vm-cr-compare-metrics">
+                <span><i class="pi pi-clock"></i> {{ cr.fastestRoute.durationMin }} min</span>
+                <span><i class="pi pi-arrows-h"></i> {{ cr.fastestRoute.distanceKm }} km</span>
+                <span class="badge-red">{{ cr.fastestRoute.highTrafficPercent }}% Busy Roads</span>
+              </div>
+              <div class="vm-cr-gauge-row">
+                <div class="vm-cr-gauge-box">
+                  <svg viewBox="0 0 200 108" class="vm-cr-gauge-svg" aria-hidden="true">
+                    <path d="M 20 100 A 80 80 0 0 1 75 24" fill="none" stroke="#2f7654" stroke-width="14" stroke-linecap="round" />
+                    <path d="M 75 24 A 80 80 0 0 1 135 28" fill="none" stroke="#d99b20" stroke-width="14" />
+                    <path d="M 135 28 A 80 80 0 0 1 180 100" fill="none" stroke="#b93425" stroke-width="14" stroke-linecap="round" />
+                    <g [attr.transform]="'rotate(' + routeGaugeDeg(cr.fastestRoute.estimatedInhaledUg) + ' 100 100)'">
+                      <line x1="100" y1="100" x2="100" y2="34" stroke="#1e2b24" stroke-width="4" stroke-linecap="round" />
+                      <circle cx="100" cy="100" r="6" fill="#1e2b24" />
+                    </g>
+                  </svg>
+                  <strong>&approx; {{ cr.fastestRoute.estimatedInhaledUg }} &micro;g</strong>
+                  <small>PM2.5 Inhaled</small>
+                </div>
+                <p class="vm-cr-compare-note">
+                  <i class="pi pi-exclamation-triangle"></i>
+                  {{ cr.fastestRoute.exposureNote }}
+                </p>
+              </div>
+            </article>
+
+            <!-- Cleanest Breathing Route Card -->
+            <article class="vm-card vm-cr-compare-card cleanest">
+              <header class="vm-cr-compare-head green">
+                <span>
+                  <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="16" height="16" />
+                  Cleanest Breathing Route
+                </span>
+                <i class="pi pi-check-circle"></i>
+              </header>
+              <div class="vm-cr-compare-metrics">
+                <span>
+                  <i class="pi pi-clock"></i>
+                  {{ cr.cleanestRoute.durationMin }} min
+                  @if (cr.timeDeltaMin > 0) {
+                    (+{{ cr.timeDeltaMin }} min)
+                  }
+                </span>
+                <span><i class="pi pi-arrows-h"></i> {{ cr.cleanestRoute.distanceKm }} km</span>
+                <span class="badge-green">-{{ cr.reductionPercent }}% Cleaner</span>
+              </div>
+              <div class="vm-cr-gauge-row">
+                <div class="vm-cr-gauge-box">
+                  <svg viewBox="0 0 200 108" class="vm-cr-gauge-svg" aria-hidden="true">
+                    <path d="M 20 100 A 80 80 0 0 1 75 24" fill="none" stroke="#2f7654" stroke-width="14" stroke-linecap="round" />
+                    <path d="M 75 24 A 80 80 0 0 1 135 28" fill="none" stroke="#c9c5b8" stroke-width="14" />
+                    <path d="M 135 28 A 80 80 0 0 1 180 100" fill="none" stroke="#dfdbd0" stroke-width="14" stroke-linecap="round" />
+                    <g [attr.transform]="'rotate(' + routeGaugeDeg(cr.cleanestRoute.estimatedInhaledUg) + ' 100 100)'">
+                      <line x1="100" y1="100" x2="100" y2="34" stroke="#1e2b24" stroke-width="4" stroke-linecap="round" />
+                      <circle cx="100" cy="100" r="6" fill="#1e2b24" />
+                    </g>
+                  </svg>
+                  <strong>&approx; {{ cr.cleanestRoute.estimatedInhaledUg }} &micro;g</strong>
+                  <small>PM2.5 Inhaled</small>
+                </div>
+                <p class="vm-cr-compare-note clean">
+                  <i class="pi pi-check-circle"></i>
+                  {{ cr.reductionPercent }}% Less PM2.5 Load
+                </p>
+              </div>
+            </article>
+          </div>
+          @if (orderedCleanRoutes().length > 0) {
+            <div class="vm-card vm-cr-all-routes-bar">
+              <div class="vm-cr-all-head">
+                <strong>All Compared Routes ({{ orderedCleanRoutes().length }}):</strong>
+                <small>Tap any route to highlight on map</small>
+              </div>
+              <div class="vm-cr-all-pills">
+                @for (rt of orderedCleanRoutes(); track rt.id) {
+                  <button
+                    type="button"
+                    class="vm-cr-route-chip"
+                    [class.clean]="rt.id === cr.cleanestRoute.id"
+                    [class.fast]="rt.id === cr.fastestRoute.id && rt.id !== cr.cleanestRoute.id"
+                    [class.selected]="selectedCleanRouteId() === rt.id"
+                    (click)="selectCleanRoute(rt.id)">
+                    {{ rt.displayBadge }}: {{ rt.durationMin }} min &bull; {{ rt.distanceKm }} km &bull; {{ rt.highTrafficPercent }}% busy &bull; &approx; {{ rt.estimatedInhaledUg }} &micro;g
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <button type="button" class="compact-forest-cta vm-cr-view-map-btn" (click)="focusCleanRouteMap()">
+            <i class="pi pi-send"></i> View Selected Route on Map
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Vintage Faded Skyline Banner -->
+    <div class="vm-cr-skyline-banner">
+      <img
+        src="/assets/vayumitra/illustrations/scenes/clean-route-skyline.jpg"
+        alt="Breathe Clean. Live Healthy."
+        class="vm-vintage-fade-skyline" />
+    </div>
+  </main>
+}
+
+@if (activeView() === 'PLAN_BUILDER') {
+  <main class="vm-subpage-shell">
+    <div class="vm-pb-hero-banner">
+      <div class="vm-pb-title-wrap">
+        <img src="/assets/auth/brand/leaf-mark.svg" alt="" width="44" height="44" />
+        <div>
+          <h1>Plan Builder</h1>
+          <p>Create your personalized air protection plan based on your location, lifestyle and needs.</p>
+        </div>
+      </div>
+      <div class="vm-pb-banner-frame">
+        <img
+          src="/assets/vayumitra/illustrations/scenes/plan-skyline-banner.jpg"
+          alt="Delhi India Gate skyline"
+          class="vm-pb-skyline-art" />
+      </div>
+    </div>
+
+    <div class="vm-pb-grid">
+      <section class="vm-sub-card">
+        <header class="vm-sub-card-head">
+          <img src="/assets/vayumitra/icons/ui/settings.svg" alt="" width="18" height="18" class="vm-white-icon" />
+          <h2>Plan Selection &amp; Configuration</h2>
+        </header>
+
+        <div class="vm-pb-form-body">
+          <div class="vm-pb-step">
+            <div class="vm-pb-step-head">
+              <strong>1. Location Selection</strong>
+              <small>Search any city, town, village, or district</small>
+            </div>
+            <div class="vm-pb-loc-row">
+              <div class="vm-loc-autocomplete-wrap">
+                <label class="vm-pb-select-wrap">
+                  <img src="/assets/vayumitra/icons/ui/location.svg" alt="" width="16" height="16" />
+                  <input
+                    type="text"
+                    [value]="planCity()"
+                    placeholder="Type city, village, district or state..."
+                    autocomplete="off"
+                    (input)="onLocationQueryInput($any($event.target).value, 'PLAN')"
+                    (blur)="closeLocationDropdownSoon()"
+                    (keyup.enter)="onPlanCityChange(planCity())"
+                    aria-label="Plan location" />
+                </label>
+                @if (activeLocationField() === 'PLAN' && locationSuggestions().length > 0) {
+                  <ul class="vm-loc-dropdown" role="listbox">
+                    @for (s of locationSuggestions(); track s.label + s.lat) {
+                      <li>
+                        <button type="button" (mousedown)="selectLocationSuggestion(s, 'PLAN')">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ s.label }}</span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <div class="vm-pb-aqi-box">
+                <span class="aqi-dot"></span>
+                <div>
+                  <strong>AQI: {{ aqiSnapshot()?.usAqi ?? 312 }}</strong>
+                  <small>{{ (aqiSnapshot()?.severity ?? 'SEVERE_SMOG').replace('_', ' ') }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-pb-step">
+            <div class="vm-pb-step-head">
+              <strong>2. Household Setup</strong>
+              <small>Select family members</small>
+            </div>
+            <div class="vm-pb-tile-grid">
+              <button type="button" class="vm-pb-tile" [class.selected]="planKids()" (click)="planKids.set(!planKids())">
+                <img src="/assets/vayumitra/illustrations/household/kids.svg" alt="" width="44" height="38" />
+                <strong>Kids</strong>
+                <small>(0–14 yrs)</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planKids() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planElderly()" (click)="planElderly.set(!planElderly())">
+                <img src="/assets/vayumitra/illustrations/household/elderly.svg" alt="" width="44" height="38" />
+                <strong>Elderly</strong>
+                <small>(60+ yrs)</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planElderly() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planCommute()" (click)="planCommute.set(!planCommute())">
+                <img src="/assets/vayumitra/illustrations/household/car.svg" alt="" width="44" height="38" />
+                <strong>Daily Commute</strong>
+                <small>{{ planCommute() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planCommute() ? 'pi-check' : ''"></i></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="vm-pb-step">
+            <div class="vm-pb-step-head">
+              <strong>3. Health &amp; Routine</strong>
+              <small>Your daily routine</small>
+            </div>
+            <div class="vm-pb-tile-grid">
+              <button type="button" class="vm-pb-tile" [class.selected]="planSchool()" (click)="planSchool.set(!planSchool())">
+                <img src="/assets/vayumitra/illustrations/household/school.svg" alt="" width="44" height="38" />
+                <strong>School</strong>
+                <small>{{ planSchool() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planSchool() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planOffice()" (click)="planOffice.set(!planOffice())">
+                <img src="/assets/vayumitra/illustrations/household/office.svg" alt="" width="44" height="38" />
+                <strong>Office</strong>
+                <small>{{ planOffice() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planOffice() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planWfh()" (click)="planWfh.set(!planWfh())">
+                <img src="/assets/vayumitra/illustrations/household/home.svg" alt="" width="44" height="38" />
+                <strong>Work From Home</strong>
+                <small>{{ planWfh() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planWfh() ? 'pi-check' : ''"></i></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="vm-pb-step">
+            <div class="vm-pb-step-head">
+              <strong>4. Protection Options</strong>
+              <small>Choose your preferred options</small>
+            </div>
+            <div class="vm-pb-tile-grid">
+              <button type="button" class="vm-pb-tile" [class.selected]="planPurifier()" (click)="planPurifier.set(!planPurifier())">
+                <img src="/assets/vayumitra/illustrations/protection/air-purifier.svg" alt="" width="44" height="38" />
+                <strong>Air Purifier</strong>
+                <small>{{ planPurifier() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planPurifier() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planMask()" (click)="planMask.set(!planMask())">
+                <img src="/assets/vayumitra/illustrations/protection/mask.svg" alt="" width="44" height="38" />
+                <strong>Mask</strong>
+                <small>{{ planMask() ? 'Yes' : 'No' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planMask() ? 'pi-check' : ''"></i></span>
+              </button>
+              <button type="button" class="vm-pb-tile" [class.selected]="planVentilation()" (click)="planVentilation.set(!planVentilation())">
+                <img src="/assets/vayumitra/illustrations/protection/ventilation.svg" alt="" width="44" height="38" />
+                <strong>Ventilation</strong>
+                <small>{{ planVentilation() ? 'Timed' : 'Limited' }}</small>
+                <span class="vm-tile-check"><i class="pi" [ngClass]="planVentilation() ? 'pi-check' : ''"></i></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="vm-pb-step">
+            <div class="vm-pb-step-head">
+              <strong>5. Budget &amp; Preferences</strong>
+              <small>Set your preferences</small>
+            </div>
+            <div class="vm-pb-budget-row">
+              <select [value]="planBudget()" (change)="planBudget.set($any($event.target).value)" aria-label="Monthly budget">
+                <option value="₹ 0 – 1,000 / month">₹ 0 – 1,000 / month</option>
+                <option value="₹ 1,000 – 2,000 / month">₹ 1,000 – 2,000 / month</option>
+                <option value="₹ 2,000 – 5,000 / month">₹ 2,000 – 5,000 / month</option>
+              </select>
+              <label class="vm-pb-eco-check">
+                <input type="checkbox" [checked]="planEcoTips()" (change)="planEcoTips.set($any($event.target).checked)" />
+                <span>Eco-Friendly Tips</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" class="vm-auth-primary-btn vm-pb-gen-btn" (click)="generateMyPlan()">
+            <i class="pi pi-sparkles"></i>
+            <span>Generate My Plan</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="vm-sub-card">
+        <header class="vm-sub-card-head vm-sub-card-head-split">
+          <div class="vm-head-left">
+            <img src="/assets/vayumitra/icons/ui/calendar.svg" alt="" width="18" height="18" class="vm-white-icon" />
+            <h2>Your Personalized Air Protection Plan</h2>
+          </div>
+          <button type="button" class="vm-read-full-top-btn" (click)="showFullPlanModal.set(true)">
+            <i class="pi pi-expand"></i>
+            <span>Read Full View</span>
+          </button>
+        </header>
+
+        <div class="vm-pb-plan-body">
+          <div class="vm-pb-summary-banner">
+            <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="56" height="56" />
+            <div class="vm-pb-summary-text">
+              <small>Your Air Protection Plan</small>
+              <strong>7 Days</strong>
+              <span>{{ aqiSnapshot()?.city ?? planCity() }} &bull; {{ (aqiSnapshot()?.severity ?? 'SEVERE_SMOG').replace('_', ' ') }}</span>
+            </div>
+            <div class="vm-pb-home-frame">
+              <img
+                src="/assets/vayumitra/illustrations/scenes/plan-home-purifier.jpg"
+                alt="Home with air purifier"
+                class="vm-pb-home-art" />
+            </div>
+          </div>
+
+          <div class="vm-pb-section-label">
+            <img src="/assets/vayumitra/icons/ui/calendar.svg" alt="" width="16" height="16" />
+            <strong>Daily Schedule</strong>
+          </div>
+          <div class="vm-pb-schedule-card">
+            <div class="vm-pb-sched-row">
+              <span class="sched-dot red"></span>
+              <strong>6 AM &ndash; 12 PM</strong>
+              <span>Stay indoors, avoid outdoor activities</span>
+            </div>
+            <div class="vm-pb-sched-row">
+              <span class="sched-dot amber"></span>
+              <strong>{{ safeTimeSummary().safeSlot }}</strong>
+              <span>Ventilation window (if AQI improves)</span>
+            </div>
+            <div class="vm-pb-sched-row">
+              <span class="sched-dot green"></span>
+              <strong>5 PM &ndash; 11 PM</strong>
+              <span>Avoid outdoor exposure</span>
+            </div>
+          </div>
+
+          <div class="vm-pb-section-label">
+            <img src="/assets/vayumitra/icons/ui/speaker.svg" alt="" width="16" height="16" />
+            <strong>Recommended Actions</strong>
+          </div>
+          <div class="vm-pb-actions-grid">
+            <div class="vm-pb-action-tile">
+              <img src="/assets/vayumitra/illustrations/protection/wet-mop.svg" alt="" width="44" height="44" />
+              <span>Wet Mopping</span>
+            </div>
+            <div class="vm-pb-action-tile">
+              <img src="/assets/vayumitra/illustrations/protection/kitchen-exhaust.svg" alt="" width="44" height="44" />
+              <span>Keep Kitchen Exhaust ON</span>
+            </div>
+            <div class="vm-pb-action-tile">
+              <img src="/assets/vayumitra/illustrations/protection/mask.svg" alt="" width="44" height="44" />
+              <span>Use N95 Mask</span>
+            </div>
+            <div class="vm-pb-action-tile">
+              <img src="/assets/vayumitra/illustrations/protection/indoor-plant.svg" alt="" width="44" height="44" />
+              <span>Add Indoor Plants</span>
+            </div>
+          </div>
+
+          <div class="vm-pb-metrics-row">
+            <div class="vm-pb-metric-card green">
+              <img src="/assets/auth/icons/health-alert.svg" alt="" width="30" height="30" />
+              <div>
+                <small>Health Benefit</small>
+                <strong>~ {{ planBenefitPercent() }}% Less</strong>
+                <span>Airborne Risk</span>
+              </div>
+            </div>
+            <div class="vm-pb-metric-card cream">
+              <img src="/assets/auth/brand/leaf-mark.svg" alt="" width="30" height="30" />
+              <div>
+                <small>Estimated Savings</small>
+                <strong>{{ planSavingsText() }}</strong>
+                <span>(Health &amp; Energy)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-pb-bottom-bar">
+            <button type="button" (click)="downloadPlanSummary()">
+              <img src="/assets/vayumitra/icons/ui/download.svg" alt="" width="16" height="16" class="vm-white-icon" />
+              <span>Download Plan</span>
+            </button>
+            <span class="bar-sep">|</span>
+            <button type="button" (click)="openShareModal()">
+              <img src="/assets/vayumitra/icons/ui/share.svg" alt="" width="16" height="16" class="vm-white-icon" />
+              <span>Share Plan</span>
+            </button>
+            <span class="bar-sep">|</span>
+            <button type="button" (click)="showFullPlanModal.set(true)">
+              <i class="pi pi-book"></i>
+              <span>Read Plan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+}
+
+@if (activeView() === 'DASHBOARD' && loggedInUser()) {
+  <main class="vm-subpage-shell vm-dash-shell">
+    <div class="vm-dash-grid">
+      <section class="vm-dash-col">
+        <h2 class="vm-dash-heading">1. Tap Your Home Setup</h2>
+        <div class="vm-dash-setup-grid">
+          <button type="button" class="vm-dash-setup-card" [class.active]="dashKids()" (click)="dashKids.set(!dashKids())">
+            <span class="dash-check"><i class="pi" [ngClass]="dashKids() ? 'pi-check' : ''"></i></span>
+            <img src="/assets/vayumitra/illustrations/household/home.svg" alt="" width="48" height="44" />
+            <strong>Kids at Home</strong>
+            <span class="vm-toggle-pill" [class.on]="dashKids()"><span></span></span>
+          </button>
+
+          <button type="button" class="vm-dash-setup-card" [class.active]="dashElderly()" (click)="dashElderly.set(!dashElderly())">
+            <span class="dash-check"><i class="pi" [ngClass]="dashElderly() ? 'pi-check' : ''"></i></span>
+            <img src="/assets/vayumitra/illustrations/household/elderly.svg" alt="" width="48" height="44" />
+            <strong>Elderly</strong>
+            <span class="vm-toggle-pill" [class.on]="dashElderly()"><span></span></span>
+          </button>
+
+          <button type="button" class="vm-dash-setup-card" [class.active]="dashCarCommute()" (click)="dashCarCommute.set(!dashCarCommute())">
+            <img src="/assets/vayumitra/illustrations/household/car.svg" alt="" width="48" height="44" />
+            <strong>Car Commute</strong>
+            <span class="vm-status-chip" [class.on]="dashCarCommute()">{{ dashCarCommute() ? 'Active' : 'Off' }}</span>
+          </button>
+
+          <button type="button" class="vm-dash-setup-card" [class.active]="dashPurifier()" (click)="dashPurifier.set(!dashPurifier())">
+            <img src="/assets/vayumitra/illustrations/protection/air-purifier.svg" alt="" width="48" height="44" />
+            <strong>{{ dashPurifier() ? 'Purifier ON' : 'No Purifier' }}</strong>
+            <span class="vm-status-chip" [class.on]="dashPurifier()">{{ dashPurifier() ? 'Yes' : 'No' }}</span>
+          </button>
+        </div>
+
+        <div class="vm-dash-section-row">
+          <h2 class="vm-dash-heading">2. Safe Hour &amp; Lung-Load</h2>
+          <label class="vm-dash-time-pill">
+            <span>School/Office Time:</span>
+            <select [value]="dashScheduleTime()" (change)="dashScheduleTime.set($any($event.target).value)">
+              <option value="8:00 AM">8:00 AM</option>
+              <option value="8:30 AM">8:30 AM</option>
+              <option value="9:00 AM">9:00 AM</option>
+              <option value="9:30 AM">9:30 AM</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="vm-dash-bottom-pair">
+          <div class="vm-sub-card vm-dash-safe-card">
+            <div class="now-pointer-track">
+              <div class="now-pointer" [style.left.%]="rulerPointerPercent()">
+                <span>&#9660; Now ({{ currentTimeLabel() }})</span>
+              </div>
+            </div>
+            <div class="window-bar compact">
+              <div class="slot" [ngClass]="safeTimeSummary().morningClass">
+                <strong>6 AM&ndash;12 PM: AQI {{ safeTimeSummary().morningAqi }}</strong>
+                <span>Keep Home Sealed</span>
+              </div>
+              <div class="slot" [ngClass]="safeTimeSummary().middayClass">
+                <strong>{{ safeTimeSummary().safeSlot }}</strong>
+                <span>Open Windows</span>
+              </div>
+              <div class="slot" [ngClass]="safeTimeSummary().eveningClass">
+                <strong>{{ safeTimeSummary().eveningSlot }}</strong>
+                <span>Stay Indoors</span>
+              </div>
+            </div>
+            <p class="safe-guidance compact">{{ safeTimeSummary().headline }}</p>
+            <div class="vm-dash-kitchen-pill">
+              <img src="/assets/vayumitra/illustrations/protection/kitchen-exhaust.svg" alt="" width="22" height="22" />
+              <span><strong>Kitchen Guard:</strong> Run exhaust during tadka &amp; cooking</span>
+            </div>
+          </div>
+
+          <div class="vm-sub-card vm-dash-gauge-card">
+            <strong>Daily Smoke Intake Equivalent</strong>
+            <svg viewBox="0 0 200 108" class="gauge-svg" role="img" aria-label="Daily cigarette equivalent gauge">
+              <path d="M 20 100 A 80 80 0 0 1 75 24" fill="none" stroke="#2f7654" stroke-width="14" stroke-linecap="round" />
+              <path d="M 75 24 A 80 80 0 0 1 135 28" fill="none" stroke="#d99b20" stroke-width="14" />
+              <path d="M 135 28 A 80 80 0 0 1 180 100" fill="none" stroke="#b93425" stroke-width="14" stroke-linecap="round" />
+              <g [attr.transform]="'rotate(' + passiveLungLoad().needleDeg + ' 100 100)'">
+                <line x1="100" y1="100" x2="100" y2="34" stroke="#1e2b24" stroke-width="4" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="6" fill="#1e2b24" />
+              </g>
+            </svg>
+            <div class="vm-dash-cig-row">
+              <span class="red">{{ dashboardLungLoad().now }}/day</span>
+              <span>&rarr;</span>
+              <span class="green">{{ dashboardLungLoad().after }}/day</span>
+            </div>
+            <small>Drops to {{ dashboardLungLoad().after }}/day with your active plan</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="vm-dash-col">
+        <h2 class="vm-dash-heading">3. Tap-to-Adopt Swaps &amp; Savings</h2>
+        <div class="vm-dash-swaps-grid">
+          <button type="button" class="vm-dash-swap-card" [class.active]="dashSwapCarpool()" (click)="dashSwapCarpool.set(!dashSwapCarpool())">
+            <img src="/assets/vayumitra/illustrations/household/car.svg" alt="" width="62" height="50" />
+            <strong>Carpool / E-Auto 3x/wk</strong>
+            <span class="vm-onoff-pill" [class.on]="dashSwapCarpool()">{{ dashSwapCarpool() ? 'ON' : 'OFF' }}</span>
+          </button>
+
+          <button type="button" class="vm-dash-swap-card" [class.active]="dashSwapWetMop()" (click)="dashSwapWetMop.set(!dashSwapWetMop())">
+            <img src="/assets/vayumitra/illustrations/protection/wet-mop.svg" alt="" width="62" height="50" />
+            <strong>Wet-Mop + ₹1,500 DIY Filter</strong>
+            <span class="vm-onoff-pill" [class.on]="dashSwapWetMop()">{{ dashSwapWetMop() ? 'ON' : 'OFF' }}</span>
+          </button>
+
+          <button type="button" class="vm-dash-swap-card" [class.active]="dashSwapOffPeak()" (click)="dashSwapOffPeak.set(!dashSwapOffPeak())">
+            <img src="/assets/vayumitra/icons/ui/calendar.svg" alt="" width="54" height="50" />
+            <strong>Off-Peak 8:45 AM Departure</strong>
+            <span class="vm-onoff-pill" [class.on]="dashSwapOffPeak()">{{ dashSwapOffPeak() ? 'ON' : 'OFF' }}</span>
+          </button>
+        </div>
+
+        <button type="button" class="vm-dash-wide-swap" [class.active]="dashSwapCleanKitchen()" (click)="dashSwapCleanKitchen.set(!dashSwapCleanKitchen())">
+          <img src="/assets/vayumitra/illustrations/protection/kitchen-exhaust.svg" alt="" width="48" height="44" />
+          <strong>Clean Kitchen &amp; Zero Waste Burning</strong>
+          <span class="vm-onoff-pill" [class.on]="dashSwapCleanKitchen()">{{ dashSwapCleanKitchen() ? 'ON' : 'OFF' }}</span>
+        </button>
+
+        <div class="vm-dash-streak-footer">
+          <div class="vm-dash-streak-badge">
+            7-Day Streak | ₹{{ dashboardSavings() | number }}/mo Saved | -{{ dashboardReductionPercent() }}% Lung-Load
+          </div>
+          <p><em>Why this works:</em> Cuts peak traffic &amp; indoor smoke without needing a metro.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+}
+
+@if (showFullPlanModal()) {
+  <div class="vm-fullplan-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="vm-fullplan-title">
+    <div class="vm-fullplan-modal">
+      <header class="vm-fullplan-head">
+        <div class="vm-fullplan-title-group">
+          <img src="/assets/vayumitra/illustrations/scenes/shield-leaf.svg" alt="" width="34" height="34" />
+          <div>
+            <h2 id="vm-fullplan-title">VayuMitra AI &mdash; 7-Day Personalized Air Protection Plan</h2>
+            <p>
+              Location: <strong>{{ aqiSnapshot()?.city ?? planCity() }}</strong> &bull;
+              Live US AQI: <strong>{{ aqiSnapshot()?.usAqi ?? 312 }}</strong>
+              ({{ (aqiSnapshot()?.severity ?? 'SEVERE_SMOG').replace('_', ' ') }})
+            </p>
+          </div>
+        </div>
+        <div class="vm-fullplan-head-actions">
+          <button type="button" class="vm-auth-primary-btn vm-fp-btn" (click)="downloadPlanSummary()">
+            <i class="pi pi-file-pdf"></i>
+            <span>Download PDF</span>
+          </button>
+          <button type="button" class="vm-pill-btn" (click)="openShareModal()">
+            <i class="pi pi-share-alt"></i>
+            <span>Share</span>
+          </button>
+          <button type="button" class="vm-auth-close-btn" (click)="showFullPlanModal.set(false)" aria-label="Close full plan">
+            &times;
+          </button>
+        </div>
+      </header>
+
+      <div class="vm-fullplan-body">
+        <div class="vm-fp-profile-strip">
+          <span><strong>PM2.5:</strong> {{ detailedPlanReport().pm25 }} µg/m³</span>
+          <span><strong>PM10:</strong> {{ detailedPlanReport().pm10 }} µg/m³</span>
+          <span><strong>Humidity:</strong> {{ detailedPlanReport().humidity }}%</span>
+          <span><strong>Wind:</strong> {{ detailedPlanReport().wind }} km/h</span>
+          <span><strong>Passive Lung-Load:</strong> {{ detailedPlanReport().lungNow }} &rarr; {{ detailedPlanReport().lungAfter }} cig/day</span>
+          <span><strong>Budget:</strong> {{ planBudget() }}</span>
+        </div>
+
+        <section class="vm-fp-section">
+          <h3><i class="pi pi-info-circle"></i> Atmospheric &amp; Household Assessment</h3>
+          <div class="vm-fp-text-card">
+            <p><strong>Fog / Inversion Risk:</strong> {{ detailedPlanReport().fogRisk }}</p>
+            @for (note of detailedPlanReport().householdNotes; track note) {
+              <p>&bull; {{ note }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="vm-fp-section">
+          <h3><i class="pi pi-clock"></i> Daily Protection Schedule</h3>
+          <div class="vm-fp-table">
+            <div class="vm-fp-row">
+              <span class="sched-dot red"></span>
+              <strong>6 AM &ndash; 12 PM</strong>
+              <span>Morning inversion peak: keep doors &amp; windows sealed, avoid outdoor exercise.</span>
+            </div>
+            <div class="vm-fp-row">
+              <span class="sched-dot amber"></span>
+              <strong>{{ safeTimeSummary().safeSlot }}</strong>
+              <span>Cleanest dispersion window: cross-ventilate home briefly if outdoor AQI dips.</span>
+            </div>
+            <div class="vm-fp-row">
+              <span class="sched-dot green"></span>
+              <strong>5 PM &ndash; 11 PM</strong>
+              <span>Evening smog build-up: avoid outdoor exposure, run purifier &amp; kitchen exhaust.</span>
+            </div>
+            <div class="vm-fp-row">
+              <span class="sched-dot green"></span>
+              <strong>11 PM &ndash; 6 AM</strong>
+              <span>Sleep protection: keep bedroom door closed with HEPA or DIY box-fan filter running.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="vm-fp-section">
+          <h3><i class="pi pi-calendar"></i> 7-Day Action Roadmap</h3>
+          <div class="vm-fp-roadmap">
+            @for (step of detailedPlanReport().sevenDayRoadmap; track step.day) {
+              <div class="vm-fp-road-item">
+                <strong>{{ step.day }} &mdash; {{ step.title }}</strong>
+                <p>{{ step.detail }}</p>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="vm-fp-section">
+          <h3><i class="pi pi-home"></i> Room-by-Room Protection Guide</h3>
+          <div class="vm-fp-actions-list">
+            @for (rm of detailedPlanReport().roomGuidance; track rm.room) {
+              <div class="vm-fp-action-card">
+                <div>
+                  <strong>{{ rm.room }}</strong>
+                  <p>{{ rm.tip }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="vm-fp-section">
+          <h3><i class="pi pi-exclamation-triangle"></i> Medical &amp; Emergency Red-Flag Triggers</h3>
+          <div class="vm-fp-text-card">
+            @for (rf of detailedPlanReport().redFlags; track rf) {
+              <p>&bull; {{ rf }}</p>
+            }
+          </div>
+        </section>
+
+        <div class="vm-pb-metrics-row">
+          <div class="vm-pb-metric-card green">
+            <img src="/assets/auth/icons/health-alert.svg" alt="" width="34" height="34" />
+            <div>
+              <small>Projected Health Benefit</small>
+              <strong>~ {{ planBenefitPercent() }}% Less Airborne Risk</strong>
+              <span>Based on your active protection selections</span>
+            </div>
+          </div>
+          <div class="vm-pb-metric-card cream">
+            <img src="/assets/auth/brand/leaf-mark.svg" alt="" width="34" height="34" />
+            <div>
+              <small>Estimated Monthly Savings</small>
+              <strong>{{ planSavingsText() }}</strong>
+              <span>Lower health &amp; energy costs</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="vm-fp-thanks-footer">
+          <strong>Thank You for Choosing VayuMitra AI!</strong>
+          <p>{{ detailedPlanReport().thanksFooter }}</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+}
+
+<footer class="vm-site-footer no-print">
+  <div class="vm-footer-top-strip">
+    <div class="vm-footer-top-inner">
+      <div class="vm-ft-cta-copy">
+        <img src="/assets/auth/brand/leaf-mark.svg" alt="" width="28" height="28" />
+        <div>
+          <strong>Stay Ahead of Winter Smog</strong>
+          <small>Build your 7-Day Air Protection Plan or sign in to save your streak.</small>
+        </div>
+      </div>
+      <div class="vm-ft-cta-actions">
+        <div class="vm-footer-lang-switch" role="group" aria-label="App Language">
+          <button
+            type="button"
+            [class.active]="uiLang() === 'EN'"
+            (click)="selectInitialLanguage('EN')">
+            English
+          </button>
+          <button
+            type="button"
+            [class.active]="uiLang() === 'HI'"
+            (click)="selectInitialLanguage('HI')">
+            हिन्दी
+          </button>
+        </div>
+        <button type="button" class="vm-pill-btn" (click)="openPlanBuilder()">Plan Builder</button>
+        <button type="button" class="vm-auth-primary-btn vm-ft-join-btn" (click)="showAuthModal.set(true)">
+          {{ loggedInUser() ? 'My Account' : 'Sign Up / Login' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="vm-footer-main">
+    <div class="vm-footer-grid">
+      <div class="vm-footer-creator-col">
+        <div class="vm-footer-creator">
+          <div class="vm-creator-photo-ring">
+            <img
+              src="/assets/vayumitra/icons/ui/ankit-photo.jpg"
+              alt="Ankit Kumar"
+              class="vm-creator-photo" />
+          </div>
+          <div class="vm-creator-info">
+            <strong>Ankit Kumar</strong>
+            <span>Creator &amp; Developer &bull; VayuMitra AI</span>
+          </div>
+        </div>
+        <p class="vm-creator-bio">
+          Real-time smog, fog &amp; household air protection companion built for Indian cities and villages.
+        </p>
+      </div>
+
+      <div class="vm-footer-col">
+        <h4>Explore VayuMitra</h4>
+        <ul class="vm-footer-links">
+          <li><button type="button" (click)="goHome()">Live AQI &amp; Fog Map</button></li>
+          <li><button type="button" (click)="openPlanBuilder()">7-Day Plan Builder</button></li>
+          <li><button type="button" (click)="openVerifiedDashboard()">Verified Dashboard</button></li>
+          <li><button type="button" (click)="replayOnboarding()">Quick Tour Guide</button></li>
+        </ul>
+      </div>
+
+      <div class="vm-footer-col">
+        <h4>Overall Project Demo</h4>
+        <a
+          class="vm-footer-demo-card"
+          href="https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Overall Project Demo Video in Hindi and English">
+          <div class="vm-demo-thumb-wrap">
+            <img src="/assets/vayumitra/illustrations/scenes/plan-home-purifier.jpg" alt="VayuMitra AI Demo Thumbnail" />
+            <span class="vm-demo-play-badge"><i class="pi pi-play"></i></span>
+          </div>
+          <div class="vm-demo-copy">
+            <strong>Watch Project Demo</strong>
+            <small>Video available in both Hindi &amp; English</small>
+          </div>
+        </a>
+      </div>
+
+      <div class="vm-footer-col">
+        <h4>Connect with me.</h4>
+        <ul class="vm-footer-social-list">
+          <li>
+            <a href="https://www.linkedin.com/in/ankitkumar341/" target="_blank" rel="noopener noreferrer">
+              <span class="vm-soc-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+                </svg>
+              </span>
+              <span>LinkedIn</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.instagram.com/ankit_korba" target="_blank" rel="noopener noreferrer">
+              <span class="vm-soc-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>
+                </svg>
+              </span>
+              <span>Instagram</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/Ankitkumar341" target="_blank" rel="noopener noreferrer">
+              <span class="vm-soc-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33c.85 0 1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
+                </svg>
+              </span>
+              <span>GitHub</span>
+            </a>
+          </li>
+          <li>
+            <a href="" (click)="$event.preventDefault()" title="Twitter (link coming soon)">
+              <span class="vm-soc-box">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </span>
+              <span>Twitter</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vm-footer-bottom">
+      <span>&copy; 2026 VayuMitra AI &bull; Built by Ankit Kumar</span>
+      <span>Live Telemetry via Open-Meteo &bull; Plan smarter. Breathe easier.</span>
+    </div>
+  </div>
+</footer>
+
+@if (audioSpeaking() && activeCaption(); as caption) {
+  <div class="floating-subtitle no-print" role="status" aria-live="polite">
+    @for (key of [captionKey()]; track key) {
+      <span class="subtitle-text">{{ caption }}</span>
+    }
+  </div>
+}

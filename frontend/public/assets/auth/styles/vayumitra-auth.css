@@ -1,0 +1,13 @@
+/* VayuMitra AI auth pages — shared theme */
+:root {
+ --vm-forest:#174C3A; --vm-green:#2F7654; --vm-sage:#AFC8A8;
+ --vm-cream:#F4F0E4; --vm-paper:#FBF8EF; --vm-red:#B93425;
+ --vm-mustard:#D99B20; --vm-ink:#1E2B24; --vm-line:#C9C5B8;
+ --vm-radius:16px; --vm-shadow:0 3px 10px rgba(65,55,35,.14);
+}
+body { color:var(--vm-ink); background:var(--vm-cream) url('/assets/textures/cream-paper.svg') repeat; }
+.vm-auth-card { background:rgba(251,248,239,.92); border:1px solid var(--vm-line); border-radius:var(--vm-radius); box-shadow:var(--vm-shadow); }
+.vm-auth-heading { background:var(--vm-forest); color:#fff; border-radius:var(--vm-radius) var(--vm-radius) 0 0; }
+.vm-auth-input { min-height:54px; border:1.5px solid var(--vm-line); border-radius:12px; background:rgba(251,248,239,.8); }
+.vm-primary-button { background:var(--vm-forest); color:#fff; border-radius:12px; min-height:54px; }
+.vm-accent-strip { background:var(--vm-red); color:#fff; }
